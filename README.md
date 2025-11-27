@@ -4,27 +4,29 @@
 
 ## 功能特性
 
-- 🎨 简洁的图形用户界面（GUI 模式）
-- 💻 命令行模式（无 GUI，适合批量处理）
-- 📦 支持批量 URL 转换（每行一个 URL）
-- ⚙️ 可配置 PDF 设置（页面方向、页面大小）
-- 📊 实时进度显示和状态日志
-- 🔐 从.env 文件自动读取 API 密钥配置
+- 简洁的图形用户界面（GUI 模式）
+- 命令行模式（无 GUI，适合批量处理）
+- 支持批量 URL 转换（每行一个 URL）
+- 可配置 PDF 设置（页面方向、页面大小）
+- 长图片PDF模式（单页输出，适合长网页截图）
+- 实时进度显示和状态日志
+- 从.env 文件自动读取 API 密钥配置
+
+## 界面预览
+
+### GUI 界面
+![GUI 界面](images/gui.png)
+
+### 输出示例
+![输出示例](images/output.png)
 
 ## 安装
-
-1. 确保已安装 Python 3.12 或更高版本
-
-2. 安装依赖：
+推荐使用uv管理Python环境
 
 ```bash
-pip install -e .
+uv sync
 ```
 
-或者直接安装依赖包：
-
-```bash
-pip install requests PyJWT python-dotenv
 ```
 
 3. 配置 API 密钥（创建`.env`文件）：
@@ -42,12 +44,13 @@ ILOVEPDF_SECRET_KEY=your_secret_key_here
 1. 运行程序：
 
 ```bash
-python main.py
+uv  main.py
 ```
 
 2. 在 GUI 界面中：
    - API 密钥会自动从`.env`文件加载（如果存在）
    - 设置 PDF 选项（页面方向、页面大小）
+   - 可选：勾选"启用长图片PDF（单页输出，适合长网页）"选项
    - 选择输出目录
    - 在 URL 输入框中输入 URL 列表（每行一个）
    - 点击"开始转换"按钮
@@ -66,13 +69,16 @@ https://example.com/page3
 
 ```bash
 # 基本用法
-python main.py --cli --input url.txt --output ./pdfs
+uv main.py --cli --input url.txt --output ./pdfs
 
 # 自定义PDF设置
-python main.py --cli --input url.txt --output ./pdfs --orientation landscape --size A3
+uv main.py --cli --input url.txt --output ./pdfs --orientation landscape --size A3
+
+# 启用长图片PDF模式（单页输出，适合长网页）
+uv main.py --cli --input url.txt --output ./pdfs --single-page
 
 # 查看帮助
-python main.py --help
+uv main.py --help
 ```
 
 **命令行参数说明：**
@@ -82,18 +88,23 @@ python main.py --help
 - `--output`: 输出目录路径（命令行模式下必需）
 - `--orientation`: 页面方向 (`portrait` 或 `landscape`)，默认: `portrait`
 - `--size`: 页面大小 (`A4`, `A3`, `Letter`, `Fit`, `Auto`)，默认: `A4`
+- `--single-page`: 启用长图片PDF模式（单页输出，适合长网页），默认: 禁用
+- `--verbose`, `-v`: 显示详细日志（DEBUG级别），默认: 禁用
 
 **示例：**
 
 ```bash
 # 使用默认设置
-python main.py --cli --input urls.txt --output ./output
+uv main.py --cli --input urls.txt --output ./output
 
 # 横向A3页面
-python main.py --cli --input urls.txt --output ./output --orientation landscape --size A3
+uv main.py --cli --input urls.txt --output ./output --orientation landscape --size A3
 
-# 显示详细日志（DEBUG级别）
-python main.py --cli --input urls.txt --output ./output --verbose
+# 启用长图片PDF模式（适合长网页截图）
+uv main.py --cli --input urls.txt --output ./output --single-page
+
+# 组合多个选项
+uv main.py --cli --input urls.txt --output ./output --orientation landscape --size A3 --single-page --verbose
 ```
 
 ## 日志功能

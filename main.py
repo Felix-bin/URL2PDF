@@ -59,7 +59,8 @@ except ImportError:
 
 
 def convert_url_to_pdf(url: str, output_dir: str, public_key: str, secret_key: str, 
-                       page_orientation: str = "portrait", page_size: str = "A4") -> tuple[Optional[str], Optional[str]]:
+                       page_orientation: str = "portrait", page_size: str = "A4", 
+                       single_page: bool = False) -> tuple[Optional[str], Optional[str]]:
     """
     使用 iLovePDF API 将 URL 转换为 PDF（同步版本）
 
@@ -70,12 +71,13 @@ def convert_url_to_pdf(url: str, output_dir: str, public_key: str, secret_key: s
         secret_key: iLovePDF API 私钥
         page_orientation: 页面方向 ("portrait" 或 "landscape")
         page_size: 页面大小 ("A4", "A3", "Letter", "Fit", "Auto")
+        single_page: 是否启用长图片PDF模式（单页输出，适合长网页）
 
     Returns:
         tuple: (PDF文件路径, 错误信息) 如果成功返回(路径, None)，失败返回(None, 错误信息)
     """
     logger.info(f"开始转换URL: {url}")
-    logger.debug(f"输出目录: {output_dir}, 页面设置: {page_orientation}, {page_size}")
+    logger.debug(f"输出目录: {output_dir}, 页面设置: {page_orientation}, {page_size}, 长图片模式: {single_page}")
     
     try:
         api_base = "https://api.ilovepdf.com/v1"
@@ -201,8 +203,10 @@ def convert_url_to_pdf(url: str, output_dir: str, public_key: str, secret_key: s
             "page_size": page_size,
             "page_margin": 0,
             "view_width": 1980,
-            "single_page": False,
+            "single_page": single_page,
         }
+        if single_page:
+            logger.info("启用长图片PDF模式（单页输出）")
         logger.debug(f"处理URL: {process_url}")
         logger.debug(f"处理参数: {process_payload}")
         
@@ -292,6 +296,7 @@ class URL2PDFApp:
         self.secret_key = tk.StringVar(value=env_secret_key)
         self.page_orientation = tk.StringVar(value="portrait")
         self.page_size = tk.StringVar(value="A4")
+        self.single_page = tk.BooleanVar(value=False)
         self.is_processing = False
         
         # 如果从.env读取到了密钥，在GUI中显示提示
@@ -341,6 +346,14 @@ class URL2PDFApp:
         size_combo = ttk.Combobox(settings_frame, textvariable=self.page_size, 
                                   values=["A4", "A3", "Letter", "Fit", "Auto"], state="readonly", width=20)
         size_combo.grid(row=0, column=3, sticky=tk.W, padx=5, pady=5)
+        
+        # 长图片PDF选项
+        single_page_check = ttk.Checkbutton(
+            settings_frame, 
+            text="启用长图片PDF（单页输出，适合长网页）", 
+            variable=self.single_page
+        )
+        single_page_check.grid(row=1, column=0, columnspan=4, sticky=tk.W, padx=5, pady=5)
         
         # 输出目录选择
         output_frame = ttk.Frame(main_frame)
@@ -468,7 +481,8 @@ class URL2PDFApp:
         
         self.log_status(f"开始转换 {total} 个URL...", "INFO")
         self.log_status(f"输出目录: {output_dir}", "INFO")
-        self.log_status(f"PDF设置: {self.page_orientation.get()}, {self.page_size.get()}", "INFO")
+        single_page_text = "启用" if self.single_page.get() else "禁用"
+        self.log_status(f"PDF设置: {self.page_orientation.get()}, {self.page_size.get()}, 长图片模式: {single_page_text}", "INFO")
         
         for idx, url in enumerate(urls, 1):
             if not self.is_processing:  # 允许取消（虽然当前UI没有取消按钮）
@@ -482,7 +496,8 @@ class URL2PDFApp:
                 public_key=self.public_key.get(),
                 secret_key=self.secret_key.get(),
                 page_orientation=self.page_orientation.get(),
-                page_size=self.page_size.get()
+                page_size=self.page_size.get(),
+                single_page=self.single_page.get()
             )
             
             if pdf_path:
@@ -514,7 +529,8 @@ class URL2PDFApp:
             messagebox.showinfo("完成", f"转换完成！\n成功: {success_count}\n失败: {fail_count}\n\n文件保存在: {output_dir}")
 
 
-def run_cli_mode(input_file: str, output_dir: str, page_orientation: str = "portrait", page_size: str = "A4"):
+def run_cli_mode(input_file: str, output_dir: str, page_orientation: str = "portrait", 
+                  page_size: str = "A4", single_page: bool = False):
     """
     命令行模式：批量转换URL文件中的URL为PDF
     
@@ -523,6 +539,7 @@ def run_cli_mode(input_file: str, output_dir: str, page_orientation: str = "port
         output_dir: 输出目录
         page_orientation: 页面方向
         page_size: 页面大小
+        single_page: 是否启用长图片PDF模式
     """
     logger.info("=" * 60)
     logger.info("启动命令行模式")
@@ -572,11 +589,11 @@ def run_cli_mode(input_file: str, output_dir: str, page_orientation: str = "port
     output_path = Path(output_dir)
     output_path.mkdir(parents=True, exist_ok=True)
     logger.info(f"输出目录: {output_dir}")
-    logger.info(f"PDF设置: 方向={page_orientation}, 大小={page_size}")
+    logger.info(f"PDF设置: 方向={page_orientation}, 大小={page_size}, 长图片模式={single_page}")
     
     print(f"开始转换 {len(urls)} 个URL...")
     print(f"输出目录: {output_dir}")
-    print(f"PDF设置: {page_orientation}, {page_size}")
+    print(f"PDF设置: {page_orientation}, {page_size}, 长图片模式: {'启用' if single_page else '禁用'}")
     print("-" * 60)
     
     success_count = 0
@@ -593,7 +610,8 @@ def run_cli_mode(input_file: str, output_dir: str, page_orientation: str = "port
             public_key=public_key,
             secret_key=secret_key,
             page_orientation=page_orientation,
-            page_size=page_size
+            page_size=page_size,
+            single_page=single_page
         )
         
         if pdf_path:
@@ -637,6 +655,9 @@ def main():
   
   # 命令行模式（自定义PDF设置）
   python main.py --cli --input url.txt --output ./pdfs --orientation landscape --size A3
+  
+  # 命令行模式（启用长图片PDF）
+  python main.py --cli --input url.txt --output ./pdfs --single-page
         """
     )
     
@@ -676,6 +697,12 @@ def main():
     )
     
     parser.add_argument(
+        "--single-page",
+        action="store_true",
+        help="启用长图片PDF模式（单页输出，适合长网页）"
+    )
+    
+    parser.add_argument(
         "--verbose",
         "-v",
         action="store_true",
@@ -709,7 +736,8 @@ def main():
             input_file=args.input,
             output_dir=args.output,
             page_orientation=args.orientation,
-            page_size=args.size
+            page_size=args.size,
+            single_page=args.single_page
         )
     else:
         # GUI模式
