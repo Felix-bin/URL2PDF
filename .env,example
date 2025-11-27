@@ -1,0 +1,5 @@
+# HTML转PDF
+ILOVEPDF_PUBLIC_KEY=project_public_02afb5fe84d67c984fe91e7dc2ef*****2486fe34baa4d596c86abe9
+ILOVEPDF_SECRET_KEY=secret_key_30f168df034a4d13f66f833cb5e42a20*****a34a4f1def6a65858c57270fbf
+# 可选配置（默认值：eu）
+ILOVEPDF_REGION=eu  # 可选值：eu, us, fr, de 等

@@ -1,0 +1,11 @@
+[project]
+name = "url2pdf"
+version = "0.1.0"
+description = "URL转PDF工具 - 支持批量转换的GUI应用"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "requests>=2.31.0",
+    "PyJWT>=2.8.0",
+    "python-dotenv>=1.0.0",
+]
